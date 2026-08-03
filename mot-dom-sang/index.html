@@ -9,7 +9,7 @@
     --fuel:0.08;   /* nhiên liệu: 0 = sắp tắt, 1 = cháy vững */
     --wind:0;      /* gió: theo chuyển động của người dùng */
     --calm:0;      /* tĩnh: tăng khi người dùng ngồi yên */
-    --flameY:70vh; /* vị trí ngọn lửa trên màn hình */
+    --flameY:calc(100% - 112px); /* vị trí ngọn lửa trên màn hình */
   }
   *{box-sizing:border-box;margin:0;padding:0}
   html,body{height:100%;overflow:hidden}
@@ -26,18 +26,18 @@
   /* ── ánh sáng: nguồn duy nhất là ngọn nến ── */
   #light{
     position:fixed;inset:0;pointer-events:none;
-    background:radial-gradient(circle at 50% var(--flameY),
-      rgba(255,196,120, calc(0.30*var(--fuel) + 0.06*var(--calm))) 0%,
-      rgba(255,150,70,  calc(0.16*var(--fuel))) 18%,
-      rgba(190,80,30,   calc(0.07*var(--fuel))) 38%,
-      transparent 66%);
+    background:radial-gradient(ellipse 120% 85% at 50% var(--flameY),
+      rgba(255,196,120, calc(0.16 + 0.26*var(--fuel) + 0.06*var(--calm))) 0%,
+      rgba(255,150,70,  calc(0.09 + 0.15*var(--fuel))) 22%,
+      rgba(190,80,30,   calc(0.04 + 0.07*var(--fuel))) 46%,
+      transparent 78%);
     transition:background 3.2s ease;
     mix-blend-mode:screen;
   }
   #dark{
     position:fixed;inset:0;pointer-events:none;
-    background:radial-gradient(circle at 50% var(--flameY),
-      transparent 0%, rgba(0,0,0,calc(0.88 - 0.30*var(--fuel))) 78%);
+    background:radial-gradient(ellipse 130% 95% at 50% var(--flameY),
+      transparent 0%, rgba(0,0,0,calc(0.62 - 0.26*var(--fuel))) 92%);
     transition:background 3.2s ease;
   }
 
@@ -45,7 +45,7 @@
   canvas#rain{position:fixed;inset:0;pointer-events:none;opacity:.5}
 
   /* ── ngọn nến ── */
-  #candle{position:fixed;left:50%;top:var(--flameY);transform:translate(-50%,-2px);pointer-events:none}
+  #candle{position:fixed;left:50%;bottom:0;height:112px;transform:translateX(-50%);pointer-events:none;z-index:3}
   #flamewrap{
     position:absolute;left:50%;bottom:64px;
     transform:translateX(-50%) rotate(calc(var(--wind) * 26deg)) skewX(calc(var(--wind) * -14deg));
@@ -93,14 +93,15 @@
   }
 
   /* ── chữ: được ngọn nến rọi vào ── */
-  main{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:0 7vw;z-index:4}
-  .card{max-width:600px;width:100%;text-align:center;margin-bottom:26vh}
+  main{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;
+       padding:4vh 7vw 150px;z-index:4;overflow-y:auto}
+  .card{max-width:600px;width:100%;text-align:center}
   .lit{
-    background-image:radial-gradient(circle at 50% 340%,
-      rgba(255,231,200,calc(.35 + .65*var(--fuel))) 0%,
-      rgba(226,186,146,calc(.22 + .5*var(--fuel))) 34%,
-      rgba(150,116,88,calc(.12 + .32*var(--fuel))) 62%,
-      rgba(96,74,58,calc(.08 + .2*var(--fuel))) 100%);
+    background-image:radial-gradient(ellipse 150% 260% at 50% 300%,
+      rgba(255,236,210,calc(.62 + .38*var(--fuel))) 0%,
+      rgba(232,199,164,calc(.5 + .35*var(--fuel))) 40%,
+      rgba(186,155,127,calc(.4 + .3*var(--fuel))) 72%,
+      rgba(150,124,102,calc(.34 + .26*var(--fuel))) 100%);
     -webkit-background-clip:text;background-clip:text;
     color:transparent;
     transition:background-image 3s ease;
@@ -114,13 +115,15 @@
   .moods{display:flex;flex-wrap:wrap;gap:9px;justify-content:center;margin-top:36px}
   .mood{
     font:inherit;font-size:15.5px;background:transparent;
-    border:1px solid rgba(255,190,130,.16);
+    -webkit-background-clip:border-box;background-clip:border-box;
+    color:rgba(240,220,194,calc(.62 + .3*var(--fuel)));
+    border:1px solid rgba(255,190,130,.26);
     padding:10px 19px;border-radius:999px;cursor:pointer;
     transition:border-color 1s ease, background 1s ease, transform .5s ease;
   }
   .mood:hover{border-color:rgba(255,190,130,.5);background:rgba(255,150,60,.06);transform:translateY(-2px)}
 
-  .line{font-size:clamp(18px,2.4vw,23px);line-height:1.85;opacity:0;transform:translateY(8px);transition:opacity 2.6s ease, transform 2.6s ease}
+  .line{font-size:clamp(18px,2.4vw,23px);line-height:1.85;opacity:0;transform:translateY(8px);transition:opacity 1.6s ease, transform 1.6s ease}
   .line.in{opacity:1;transform:none}
   .line+.line{margin-top:.55em}
 
@@ -129,10 +132,13 @@
 
   .row{display:flex;gap:14px;justify-content:center;margin-top:34px;flex-wrap:wrap;opacity:0;transition:opacity 2.2s ease}
   .row.in{opacity:1}
+  button.ghost,button.wood{-webkit-background-clip:border-box;background-clip:border-box}
   button.ghost{font:inherit;font-size:15.5px;padding:10px 24px;border-radius:999px;cursor:pointer;
-    background:transparent;border:1px solid rgba(255,190,130,.14);transition:border-color 1s ease}
+    color:rgba(240,220,194,.62);
+    background:transparent;border:1px solid rgba(255,190,130,.2);transition:border-color 1s ease}
   button.ghost:hover{border-color:rgba(255,190,130,.42)}
   button.wood{font:inherit;font-size:16px;padding:12px 30px;border-radius:999px;cursor:pointer;
+    color:rgba(255,235,208,.92);
     background:rgba(255,150,60,.09);border:1px solid rgba(255,180,110,.4);transition:background 1.2s ease, box-shadow 1.2s ease}
   button.wood:hover{background:rgba(255,150,60,.17);box-shadow:0 0 40px rgba(255,150,60,.16)}
 
@@ -140,7 +146,7 @@
   #after.in{opacity:.22}
   #after a{cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 
-  @media (max-width:640px){ .card{margin-bottom:30vh} :root{--flameY:76vh} }
+  @media (max-width:640px){ main{padding-bottom:132px} }
   @media (prefers-reduced-motion:reduce){ *{animation:none!important} }
 </style>
 </head>
